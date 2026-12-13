@@ -6,7 +6,7 @@
  * Newly lit edges draw themselves in sequence (DrawnPath); reduced motion shows the end state.
  * The viewBox is cropped to the nodes visible for the current goal so the text stays legible.
  */
-import { useEffect, useId, useRef } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import { DrawnPath } from '../../components/ui';
 import { duration, ease, usePrefersReducedMotion } from '../../design/motion';
@@ -48,7 +48,7 @@ export function NoteText({ parts }: { parts: readonly NotePart[] }) {
   );
 }
 
-export function DecisionTree({ answers, mode, focusQuestion, className }: DecisionTreeProps) {
+function TreeFigure({ answers, mode, focusQuestion, className }: DecisionTreeProps) {
   const uid = useId().replace(/:/g, '');
   const reduce = usePrefersReducedMotion();
 
@@ -208,5 +208,28 @@ export function DecisionTree({ answers, mode, focusQuestion, className }: Decisi
         <p className={styles.footer}>{TREE_TEXT.footer.map((t) => t.t).join(' ')}</p>
       </figcaption>
     </figure>
+  );
+}
+
+/** The tree plus a full-size view: in the side panel its text is too small to read comfortably. */
+export function DecisionTree(props: DecisionTreeProps) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const [open, setOpen] = useState(false);
+  return (
+    <div className={styles.wrap}>
+      <TreeFigure {...props} />
+      <button type="button" className={styles.enlarge} onClick={() => { setOpen(true); ref.current?.showModal(); }}>
+        View the tree full size
+      </button>
+      <dialog ref={ref} className={styles.dialog} aria-label="Decision tree, full size" onClose={() => setOpen(false)}>
+        <div className={styles.dialogBar}>
+          <p className={styles.dialogTitle}>Decision tree</p>
+          <button type="button" className={styles.enlarge} onClick={() => ref.current?.close()} autoFocus>
+            Close
+          </button>
+        </div>
+        {open && <TreeFigure {...props} className={styles.big} />}
+      </dialog>
+    </div>
   );
 }
