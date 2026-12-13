@@ -52,6 +52,58 @@ test('random sets cover every option (including unknown) and every goal', () => 
   expect(CASES.length).toBeGreaterThanOrEqual(2000);
 });
 
+// ---------- intentional text divergences ----------
+// The port corrects six technically wrong statements that legacy (frozen) still carries; see
+// docs/superpowers/plans/2026-12-13-content-fixes.md. Only the values listed here are exempt: before a port
+// result is compared, each listed port string is swapped back to the legacy string it replaced. Any other
+// difference, and any change of logic, still fails. The last test in this file checks every entry is live.
+interface Divergence { what: string; reason: string; legacy: string; port: string[] }
+const M = 'matching used keyed tokens that different holders cannot compare';
+const paramCell = (section: string, param: string, col: number): { legacy: string[]; port: string[] } => {
+  const seen = { L: new Set<string>(), E: new Set<string>() };
+  for (const { a } of CASES) {
+    for (const side of ['L', 'E'] as const) {
+      try {
+        const rows: string[][] = side === 'L' ? L.params({ ...a }, L.evalWith({ ...a })) : E.params(a, E.evalWith(a));
+        for (const r of rows) if (r[0] === section && r[1] === param) seen[side].add(r[col]);
+      } catch { /* incomplete answer sets can throw in both */ }
+    }
+  }
+  return { legacy: [...seen.L], port: [...seen.E].filter(x => !seen.L.has(x)) };
+};
+const rule = (id: string, field: 'if' | 'then', reason: string): Divergence => ({ what: `rule ${id}.${field}`, reason, legacy: L.RULES.find((r: E.Rule) => r.id === id)[field], port: [E.ruleById(id)![field]] });
+const card = (id: TechId, line: number, reason: string): Divergence => ({ what: `tech card ${id} line ${line + 1}`, reason, legacy: L.guide(id, { ...E.CASE })[line], port: [E.guide(id, E.CASE)[line]] });
+const param = (section: string, p: string, col: number, reason: string): Divergence => {
+  const c = paramCell(section, p, col);
+  if (c.legacy.length !== 1) throw new Error(`params ${section} / ${p} col ${col}: expected one legacy value, got ${c.legacy.length}`);
+  return { what: `params ${section} / ${p} col ${col}`, reason, legacy: c.legacy[0], port: c.port };
+};
+const step = (key: string, reason: string): Divergence => ({ what: `CASE_STEPS.${key}`, reason, legacy: L.CASE_STEPS[key][0], port: [E.CASE_STEPS[key][0]] });
+const INTENTIONAL_DIVERGENCES: Divergence[] = [
+  rule('X1', 'then', `${M}; recommend PSI and say what keyed-hash linkage needs`),
+  rule('P4', 'if', 'per-holder tokens are not used to match records'),
+  rule('P4', 'then', 'tokens made with different keys do not match; matching goes through PSI'),
+  rule('S1', 'then', 'suppressing on true counts after DP noise reveals them; use the noisy count'),
+  rule('C1', 'then', 'with no curator, noise can also be added inside a secure computation; local DP is not the only option'),
+  rule('L1', 'then', 'name the alternative (noise inside a secure computation) and its precondition'),
+  card('pseudo', 2, 'tokens made with different keys do not match'),
+  card('psi', 0, 'no Bloom-filter recommendation; they have published re-identification attacks'),
+  card('secagg', 1, 'with two sites each can subtract its own update; more sites help only without collusion'),
+  param('Pseudonymization', 'Token scheme and key custody', 2, 'key is per project and per holder; tokens are local study IDs'),
+  param('Pseudonymization', 'Token scheme and key custody', 3, 'cross-holder matching goes through PSI'),
+  param('De-identification', 'k (minimum group size on quasi-identifiers)', 3, 'the CMS cell-size policy binds only CMS data files; k = 11 is a team choice'),
+  param('Cell suppression', 'Minimum cell size', 2, 'with DP in the plan, threshold the noisy count (the true-count text is unchanged)'),
+  param('Cell suppression', 'Minimum cell size', 3, 'the CMS policy binds only CMS data files; noisy-count thresholding cannot certify the true count'),
+  param('Linkage', 'Protocol', 2, 'PSI runs on normalized identifiers, not on keyed tokens'),
+  param('Secure aggregation', 'Threshold', 3, 'three sites is a minimum, not a guarantee'),
+  step('match', `${M}`),
+  step('rel', 'no suppression check on true counts after DP noise'),
+];
+const jsonInner = (x: string) => JSON.stringify(x).slice(1, -1);
+const SWAPS = INTENTIONAL_DIVERGENCES.flatMap(d => d.port.map(p => [jsonInner(p), jsonInner(d.legacy)] as const)).sort((x, y) => y[0].length - x[0].length);
+/** Swap each listed port string back to its legacy string inside a JSON text. */
+const unfix = (json: string) => SWAPS.reduce((s, [p, l]) => s.split(p).join(l), json);
+
 // ---------- comparison helpers ----------
 const plain = (x: unknown) => JSON.parse(JSON.stringify(x ?? null));
 type Outcome = { ok: true; v: unknown } | { ok: false; err: string };
@@ -61,7 +113,7 @@ class Diffs {
   list: string[] = [];
   check(name: string, a: Answers, field: string, legacy: () => unknown, port: () => unknown) {
     const l = run(legacy), p = run(port);
-    if (JSON.stringify(l) !== JSON.stringify(p)) {
+    if (JSON.stringify(l) !== unfix(JSON.stringify(p))) {
       if (this.list.length < 10) this.list.push(`${name} ${field}\n  answers: ${JSON.stringify(a)}\n  legacy: ${JSON.stringify(l).slice(0, 900)}\n  port:   ${JSON.stringify(p).slice(0, 900)}`);
       else if (this.list.length === 10) this.list.push('... more differences omitted');
     }
@@ -188,7 +240,7 @@ describe('static data matches legacy', () => {
     const strip = (x: unknown) => JSON.parse(JSON.stringify(x));
     expect(strip(E.QUESTIONS.map(({ whenKeys: _w, ...q }) => q))).toEqual(strip(L.Q));
     expect(E.QUESTIONS.map(q => !!q.when)).toEqual(L.Q.map((q: E.Question) => !!q.when));
-    expect(strip(E.RULES)).toEqual(strip(L.RULES));
+    expect(JSON.parse(unfix(JSON.stringify(E.RULES)))).toEqual(strip(L.RULES));
     expect(E.RULES.map(r => r.keys)).toEqual(L.RULES.map((r: E.Rule) => [...r.keys]));
     expect(strip(E.TECH)).toEqual(strip(L.TECH));
     expect(strip(E.PRESETS)).toEqual(strip(L.PRESETS));
@@ -258,6 +310,20 @@ describe('explainers match legacy', () => {
       expect(`Noise on a rate in that group<div class="big">about ±${f(r.rate)} percentage points</div><span class="note">Noise on a count: about ±${f(r.sd)} patients. Our calculation: the Laplace mechanism adds noise of scale sensitivity ÷ epsilon, whose standard deviation is √2 times that scale (Dwork and Roth, 2014, §3.3). One release, one standard deviation, group size taken as known. The same noise matters far more for small groups.</span>`).toBe(el.dpOut.innerHTML);
     }
   });
+});
+
+test('every intentional divergence is live: the port differs from legacy and the port text is in use', () => {
+  expect(INTENTIONAL_DIVERGENCES.length).toBeGreaterThan(0);
+  const used = JSON.stringify([E.RULES, CASES.map(({ a }) => { try { return E.params(a, E.evalWith(a)); } catch { return null; } }), E.CASE_STEPS, E.TECH.map(t => E.guide(t.id, E.CASE))]);
+  for (const d of INTENTIONAL_DIVERGENCES) {
+    expect(d.port.length, d.what).toBeGreaterThan(0);
+    for (const p of d.port) {
+      expect(p, `${d.what} is identical to legacy`).not.toBe(d.legacy);
+      expect(used, `${d.what} is not produced by the engine`).toContain(jsonInner(p));
+    }
+  }
+  // each swap changes real output: the unswapped port text must not equal the legacy text anywhere it is exempted
+  expect(unfix(JSON.stringify(E.ruleById('C1')!.then))).toBe(JSON.stringify(L.RULES.find((r: E.Rule) => r.id === 'C1').then));
 });
 
 test('parity check count', () => {

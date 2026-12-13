@@ -39,9 +39,9 @@ export const CAST: readonly Cast[] = [
   {h:[['Clinic','visit recordings']],r:['Care team','clinical notes'],v:'Transcription service'}];
 /** Case-study captions for the "Follow the data" steps: [text, rule ids separated by spaces]. */
 export const CASE_STEPS: Readonly<Record<string, readonly [string, string]>> = {
-  match:['Each hospital matches its patients with the insurer using private set intersection on keyed tokens of name, date of birth and member ID. Only the overlap is revealed.','X1 P1 P4'],
+  match:['Each hospital matches its patients with the insurer using a private set intersection protocol on normalized name, date of birth and member ID. Only the overlap is revealed. Study tokens are assigned by each holder and are not used for matching.','X1 P1 P4'],
   prep:['Queries run at each hospital, and adherence and readmission are computed locally on token-keyed rows. Any record-level extract that leaves is coarsened to k-anonymity first.','P2 D2 G1'],
   comp:['Different patients sit at each hospital and the cost column sits with the insurer, so federated analytics alone cannot join them. The three holders compute on secret shares: exact results, no one sees another’s rows.','K1 F2 F5'],
-  rel:['Noise is added inside the computation before results are opened, then small cells are suppressed. Only reviewed aggregates reach the partner; the insurer gets aggregates only.','S1 C4 B1 G8 LW10']};
+  rel:['Noise is added inside the computation before results are opened. Cells whose noisy count is under the pre-set minimum are withheld; no check uses true counts. Only reviewed aggregates reach the partner; the insurer gets aggregates only.','S1 C4 B1 G8 LW10']};
 export const RECIPL: Readonly<Record<string, string>> = {internal:'Internal team',partner:'Named partner',public:'The public',unknown:'Audience not decided'};
 export const RECIPS: Readonly<Record<string, string>> = {internal:'the internal team',partner:'a named partner',public:'the public',unknown:'an audience not yet decided'};

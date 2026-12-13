@@ -119,11 +119,11 @@ function Deid() {
       </div>
       <div className={styles.out}>
         <p>
-          Every released row matches at least <b>{k}</b> people on the quasi-identifiers. Someone who knows a target’s details narrows them to {k} rows, so the chance of picking the right row is at most{' '}
+          Every released row matches at least <b>{k}</b> people on the quasi-identifiers. If an attacker knows only these attributes and treats the {k} rows as equally likely, a guess is right{' '}
           <b>
-            1 in {k} ({r.pct}%)
+            1 time in {k} ({r.pct}%)
           </b>
-          .
+          . Outside knowledge can do better. If all {k} rows share a diagnosis, the attacker learns it without picking a row.
         </p>
         <p className={styles.note}>It does not protect a rare diagnosis inside the group (l-diversity, D4). Proposed default: k = 5 under an agreement, 11 for anything public.</p>
       </div>

@@ -63,14 +63,14 @@ export const explainLdp = (s: { e: number; n: number }): RandomizedResponse => r
 
 export interface KAnon {
   k: number;
-  /** Highest chance of picking the right row: 1/k. */
-  maxChance: number;
+  /** Chance of picking the right row if the attacker knows only these attributes and treats the k rows as equally likely: 1/k. Outside knowledge can do better, and a group that shares one diagnosis leaks it regardless. */
+  uniformGuess: number;
   /** Percent text as legacy shows it: (100/k).toFixed(k>20?1:0). */
   pct: string;
   /** Dots to draw (first one highlighted): min(k, 50). */
   dots: number;
 }
-export const kAnon = (k: number): KAnon => ({k,maxChance:1/k,pct:(100/k).toFixed(k>20?1:0),dots:Math.min(k,50)});
+export const kAnon = (k: number): KAnon => ({k,uniformGuess:1/k,pct:(100/k).toFixed(k>20?1:0),dots:Math.min(k,50)});
 
 // ---------- Cell suppression ----------
 
