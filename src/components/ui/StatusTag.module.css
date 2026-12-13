@@ -1,0 +1,87 @@
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  border: var(--hair) solid transparent;
+  border-radius: var(--radius-xs);
+  font-family: var(--font-text);
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  vertical-align: middle;
+  justify-self: start;
+  align-self: start;
+}
+
+.sm {
+  height: 1.5rem;
+  padding: 0 0.5rem 0 0.4rem;
+  font-size: var(--fs-xs);
+}
+
+.md {
+  height: 2rem;
+  padding: 0 0.7rem 0 0.55rem;
+  font-size: var(--fs-sm);
+}
+
+.glyph {
+  width: 0.75rem;
+  height: 0.75rem;
+  flex: none;
+}
+
+/* Required: ink plate. Mandatory, so it is the heaviest mark. */
+.req {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+/* Recommended: the accent, filled. */
+.rec {
+  background: var(--accent);
+  color: var(--white);
+}
+
+/* Conditional: accent tint. */
+.cond {
+  background: var(--accent-tint);
+  color: var(--accent);
+}
+
+/* Alternative: dashed, muted. */
+.alt {
+  border: var(--hair) dashed var(--line-strong);
+  color: var(--ink-2);
+}
+
+/* Not recommended: outlined, muted. */
+.notrec {
+  border-color: var(--line-strong);
+  color: var(--ink-3);
+}
+
+/* Not relevant: text only. */
+.notrel {
+  color: var(--ink-3);
+  font-weight: 500;
+}
+
+/* Needs an answer: amber. */
+.ask {
+  background: var(--amber-tint);
+  border-color: var(--amber-mark);
+  color: var(--amber-ink);
+}
+
+/* Excluded: red outline, never filled (a conflict outranks it visually). */
+.excl {
+  border-color: var(--red);
+  color: var(--red);
+}
+
+/* Conflict: red plate. */
+.conflict {
+  background: var(--red);
+  color: var(--white);
+}

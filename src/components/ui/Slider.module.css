@@ -1,0 +1,110 @@
+.slider {
+  display: grid;
+  gap: var(--sp-2);
+}
+
+.top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-4);
+}
+
+.label {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+
+.output {
+  font-family: var(--font-mono);
+  font-size: var(--fs-lg);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+.symbol {
+  color: var(--ink-2);
+  font-weight: 500;
+}
+
+.input {
+  --track: 4px;
+  --thumb: 1.375rem;
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  height: 2.75rem; /* hit area */
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.input::-webkit-slider-runnable-track {
+  height: var(--track);
+  border-radius: 2px;
+  background: linear-gradient(to right, var(--accent) var(--fill), var(--line-strong) var(--fill));
+}
+
+.input::-moz-range-track {
+  height: var(--track);
+  border-radius: 2px;
+  background: linear-gradient(to right, var(--accent) var(--fill), var(--line-strong) var(--fill));
+}
+
+.input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: var(--thumb);
+  height: var(--thumb);
+  margin-top: calc((var(--track) - var(--thumb)) / 2);
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+  background: var(--paper);
+  box-shadow: var(--shadow-lift);
+  transition-property: transform;
+  transition-duration: var(--dur-fast);
+  transition-timing-function: var(--ease-out);
+}
+
+.input::-moz-range-thumb {
+  width: var(--thumb);
+  height: var(--thumb);
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+  background: var(--paper);
+  box-shadow: var(--shadow-lift);
+}
+
+.input:active::-webkit-slider-thumb {
+  transform: scale(1.12);
+}
+
+.input:focus-visible {
+  outline: none;
+}
+
+.input:focus-visible::-webkit-slider-thumb {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+.input:focus-visible::-moz-range-thumb {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+.ends {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  margin-top: calc(-1 * var(--sp-2));
+  font-size: var(--fs-xs);
+  color: var(--ink-3);
+}
+
+.hint {
+  font-size: var(--fs-xs);
+  color: var(--ink-2);
+  max-width: var(--measure);
+}

@@ -1,0 +1,74 @@
+.callout {
+  display: grid;
+  gap: var(--sp-2);
+  padding: var(--sp-4) var(--sp-5) var(--sp-4) var(--sp-5);
+  border-left: 4px solid var(--tone-mark);
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  background: var(--tone-bg);
+}
+
+.open {
+  --tone-mark: var(--amber-mark);
+  --tone-bg: var(--amber-tint);
+  --tone-ink: var(--amber-ink);
+}
+
+.conflict {
+  --tone-mark: var(--red);
+  --tone-bg: var(--red-tint);
+  --tone-ink: var(--red);
+}
+
+.note {
+  --tone-mark: var(--ink);
+  --tone-bg: var(--paper-2);
+  --tone-ink: var(--ink-2);
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2) var(--sp-4);
+}
+
+.label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  color: var(--tone-ink);
+}
+
+.label svg {
+  width: 0.75rem;
+  height: 0.75rem;
+}
+
+.title {
+  font-size: var(--fs-md);
+  font-weight: 600;
+  line-height: var(--lh-snug);
+  color: var(--ink);
+  max-width: var(--measure);
+}
+
+.body {
+  font-size: var(--fs-sm);
+  line-height: 1.55;
+  color: var(--ink-2);
+  max-width: var(--measure);
+}
+
+.body > * + * {
+  margin-top: 0.6em;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  margin-top: var(--sp-2);
+}

@@ -1,0 +1,35 @@
+.section {
+  display: grid;
+  gap: var(--sp-5);
+}
+
+.md {
+  padding-block: var(--sp-7);
+}
+
+.lg {
+  padding-block: var(--sp-9) var(--sp-7);
+}
+
+.divider {
+  border-top: var(--hair) solid var(--line);
+}
+
+.section {
+  position: relative;
+}
+
+/* Full-height, invisible: "is the section on the viewport's middle line?" */
+.trigger {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.marker {
+  height: 1px;
+}
+
+.trigger.marker {
+  height: auto;
+}

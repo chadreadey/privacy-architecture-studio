@@ -1,0 +1,128 @@
+/*
+ * Privacy Architecture Studio: design tokens.
+ * Source of truth for every colour, type size, space, radius and duration.
+ * Documented in docs/design-system.md. Do not hard-code values in components;
+ * add a token here and document it there.
+ *
+ * Contrast ratios are measured against --paper (#f4f2ec) unless noted.
+ */
+
+:root {
+  color-scheme: light;
+
+  /* ---- Ground and ink ------------------------------------------------ */
+  --paper: #f4f2ec;          /* page ground */
+  --paper-2: #ebe8e0;        /* inset ground: table heads, code, graphic plates */
+  --paper-3: #e1ddd2;        /* pressed / hover ground on paper-2 */
+  --white: #ffffff;          /* text on filled accent / red only */
+
+  --ink: #1a1f2b;            /* 14.72:1  headlines, body text */
+  --ink-2: #4f5563;          /*  6.67:1  secondary text, captions */
+  --ink-3: #5f6473;          /*  5.27:1  tertiary text, axis labels (min for text) */
+
+  --line: #d9d5ca;           /*  1.31:1  hairlines, dividers (decorative only) */
+  --line-strong: #8a867b;    /*  3.25:1  control borders, graphic strokes (UI ≥ 3:1) */
+
+  /* ---- The one accent: cobalt ink ----------------------------------- */
+  --accent: #2340c4;         /*  7.21:1  links, selected state, live path, recommended */
+  --accent-strong: #1a2f96;  /*  9.92:1  hover/pressed accent */
+  --accent-tint: #e4e8f8;    /*  accent text on it 6.61:1  selected backgrounds */
+
+  /* ---- Amber: open question / needs an answer ----------------------- */
+  --amber-ink: #875200;      /*  5.79:1  amber text (5.49:1 on --amber-tint) */
+  --amber-mark: #b87400;     /*  3.39:1  amber strokes, glyphs, rules (non-text) */
+  --amber-tint: #f8ebcf;     /*  amber callout ground */
+
+  /* ---- Red: excluded / conflict only -------------------------------- */
+  --red: #b42318;            /*  5.87:1  red text and strokes (5.26:1 on --red-tint) */
+  --red-tint: #f8e1dc;       /*  conflict callout ground */
+
+  /* ---- Focus -------------------------------------------------------- */
+  --focus: var(--accent);
+  --focus-ring: 2px solid var(--focus);
+  --focus-offset: 3px;
+
+  /* ---- Type families ------------------------------------------------ */
+  --font-display: 'Literata Variable', 'Iowan Old Style', Georgia, serif;
+  --font-text: 'IBM Plex Sans Variable', 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, 'SF Mono', Menlo, monospace;
+
+  /* ---- Type scale (root = 16px) ------------------------------------- */
+  --fs-micro: 0.75rem;                                  /* 12  table meta, rail numbers */
+  --fs-xs: 0.8125rem;                                   /* 13  rule IDs, tags, captions */
+  --fs-sm: 0.9375rem;                                   /* 15  UI text, secondary copy */
+  --fs-md: 1.0625rem;                                   /* 17  body copy */
+  --fs-lg: 1.25rem;                                     /* 20  choice labels, h4 */
+  --fs-lede: clamp(1.25rem, 1.08rem + 0.6vw, 1.5rem);   /* 20-24  standfirst */
+  --fs-h3: clamp(1.375rem, 1.25rem + 0.5vw, 1.625rem);  /* 22-26 */
+  --fs-h2: clamp(1.75rem, 1.4rem + 1.3vw, 2.5rem);     /* 28-40 */
+  --fs-h1: clamp(2.5rem, 1.7rem + 3.2vw, 4.5rem);       /* 40-72 */
+  --fs-display: clamp(3rem, 1.9rem + 5vw, 6.5rem);      /* 48-104  one per page */
+  --fs-stat: clamp(2.25rem, 1.8rem + 2vw, 3.5rem);      /* 36-56  Stat numerals */
+
+  --lh-tight: 1.04;   /* display, h1 */
+  --lh-head: 1.14;    /* h2, h3 */
+  --lh-snug: 1.35;    /* UI labels, lede */
+  --lh-body: 1.62;    /* sans body */
+
+  --tracking-display: -0.022em;
+  --tracking-head: -0.012em;
+  --tracking-mono: 0.01em;
+
+  --measure: 64ch;        /* body line length (sans) */
+  --measure-lede: 40ch;   /* lede line length (serif, larger) */
+
+  /* ---- Space (4px base) --------------------------------------------- */
+  --sp-1: 0.25rem;  /*  4 */
+  --sp-2: 0.5rem;   /*  8 */
+  --sp-3: 0.75rem;  /* 12 */
+  --sp-4: 1rem;     /* 16 */
+  --sp-5: 1.5rem;   /* 24 */
+  --sp-6: 2rem;     /* 32 */
+  --sp-7: 3rem;     /* 48 */
+  --sp-8: 4rem;     /* 64 */
+  --sp-9: 6rem;     /* 96 */
+  --sp-10: 8rem;    /* 128 */
+
+  /* ---- Layout -------------------------------------------------------- */
+  --page-max: 82rem;                      /* 1312px outer frame */
+  --page-pad: clamp(1rem, 0.4rem + 3vw, 3rem);
+  --rail: 6.5rem;                         /* provenance rail, >= 1024px */
+  --article: 40rem;                       /* article column max */
+  --col-gap: clamp(2rem, 1rem + 3vw, 5rem);
+  --masthead-h: 3.5rem;
+  --sticky-top: calc(var(--masthead-h) + var(--sp-5));
+
+  /* ---- Shape -------------------------------------------------------- */
+  --radius-xs: 2px;   /* rule chips, status tags */
+  --radius-sm: 4px;   /* buttons, inputs, choices */
+  --radius-md: 6px;   /* callouts, graphic plates */
+  --hair: 1px;
+  --rule-w: 2px;      /* emphasis rules: callout edge, rail tick */
+
+  --shadow-lift: 0 1px 0 rgb(26 31 43 / 0.06), 0 6px 16px -8px rgb(26 31 43 / 0.18);
+
+  /* ---- Motion (mirrors src/design/motion.ts) ------------------------ */
+  --dur-instant: 120ms;
+  --dur-fast: 180ms;
+  --dur-base: 320ms;
+  --dur-slow: 600ms;
+  --dur-draw: 900ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+
+  /* ---- Layers -------------------------------------------------------- */
+  --z-sticky: 10;
+  --z-masthead: 20;
+  --z-skip: 30;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-fast: 0ms;
+    --dur-base: 0ms;
+    --dur-slow: 0ms;
+    --dur-draw: 0ms;
+  }
+}

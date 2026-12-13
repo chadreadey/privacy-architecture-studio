@@ -1,0 +1,45 @@
+.prose {
+  color: var(--ink);
+}
+
+.prose > * + * {
+  margin-top: 0.85em;
+}
+
+.prose ul,
+.prose ol {
+  padding-left: 1.2em;
+}
+
+.prose li + li {
+  margin-top: 0.35em;
+}
+
+.prose li::marker {
+  color: var(--ink-3);
+}
+
+.body {
+  font-size: var(--fs-md);
+  line-height: var(--lh-body);
+  max-width: var(--measure);
+}
+
+.lede {
+  font-family: var(--font-display);
+  font-size: var(--fs-lede);
+  font-weight: 400;
+  line-height: 1.42;
+  max-width: var(--measure-lede);
+  font-optical-sizing: auto;
+}
+
+.small {
+  font-size: var(--fs-sm);
+  line-height: 1.55;
+  max-width: var(--measure);
+}
+
+.muted {
+  color: var(--ink-2);
+}

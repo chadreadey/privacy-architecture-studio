@@ -1,0 +1,59 @@
+.stat {
+  display: grid;
+  gap: var(--sp-1);
+  padding-top: var(--sp-3);
+  border-top: var(--rule-w) solid var(--tone, var(--ink));
+}
+
+.ink {
+  --tone: var(--ink);
+  --tone-text: var(--ink);
+}
+
+.accent {
+  --tone: var(--accent);
+  --tone-text: var(--accent);
+}
+
+.amber {
+  --tone: var(--amber-mark);
+  --tone-text: var(--amber-ink);
+}
+
+.red {
+  --tone: var(--red);
+  --tone-text: var(--red);
+}
+
+.figure {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-2);
+}
+
+.number {
+  font-family: var(--font-display);
+  font-size: var(--fs-stat);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: var(--tracking-head);
+  font-variant-numeric: tabular-nums lining-nums;
+  color: var(--tone-text);
+}
+
+.unit {
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  color: var(--ink-2);
+}
+
+.label {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  line-height: var(--lh-snug);
+}
+
+.note {
+  font-size: var(--fs-xs);
+  color: var(--ink-2);
+}

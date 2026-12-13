@@ -1,0 +1,126 @@
+.wrap {
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  font-size: var(--fs-sm);
+  line-height: 1.45;
+}
+
+.caption {
+  padding-bottom: var(--sp-3);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  text-align: left;
+  caption-side: top;
+}
+
+.table thead th {
+  padding: var(--sp-2) var(--sp-3);
+  border-bottom: var(--rule-w) solid var(--ink);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--ink-2);
+  text-align: left;
+  vertical-align: bottom;
+}
+
+.table tbody th,
+.table tbody td {
+  padding: var(--sp-3);
+  border-bottom: var(--hair) solid var(--line);
+  font-weight: 400;
+  text-align: left;
+  vertical-align: top;
+}
+
+.table tbody th {
+  font-weight: 600;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  letter-spacing: var(--tracking-mono);
+  white-space: nowrap;
+}
+
+.table .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.hl th,
+.hl td {
+  background: var(--accent-tint);
+}
+
+.hl > :first-child {
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+.empty {
+  color: var(--ink-3);
+  font-style: italic;
+}
+
+@media (max-width: 599px) {
+  .stack .table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .stack .table,
+  .stack .table tbody,
+  .stack .table tr,
+  .stack .table tbody th,
+  .stack .table tbody td {
+    display: block;
+    width: 100%;
+  }
+
+  .stack .table tr {
+    padding: var(--sp-3) 0;
+    border-bottom: var(--hair) solid var(--line);
+  }
+
+  .stack .table tbody th,
+  .stack .table tbody td {
+    display: grid;
+    grid-template-columns: 7rem minmax(0, 1fr);
+    gap: var(--sp-3);
+    padding: var(--sp-1) 0;
+    border: 0;
+    text-align: left;
+    white-space: normal;
+  }
+
+  .stack .table tbody [data-label]::before {
+    content: attr(data-label);
+    font-family: var(--font-text);
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    color: var(--ink-2);
+  }
+
+  .stack .hl {
+    padding-left: var(--sp-3);
+    padding-right: var(--sp-3);
+    background: var(--accent-tint);
+    box-shadow: inset 3px 0 0 var(--accent);
+  }
+
+  .stack .hl th,
+  .stack .hl td {
+    background: transparent;
+  }
+
+  .stack .hl > :first-child {
+    box-shadow: none;
+  }
+}

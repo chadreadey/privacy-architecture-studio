@@ -1,0 +1,38 @@
+.headline {
+  font-family: var(--font-display);
+  color: var(--ink);
+  text-wrap: balance;
+  font-optical-sizing: auto;
+}
+
+.display {
+  font-size: var(--fs-display);
+  font-weight: 500;
+  line-height: var(--lh-tight);
+  letter-spacing: var(--tracking-display);
+  max-width: 18ch;
+}
+
+.h1 {
+  font-size: var(--fs-h1);
+  font-weight: 550;
+  line-height: var(--lh-tight);
+  letter-spacing: var(--tracking-display);
+  max-width: 20ch;
+}
+
+.h2 {
+  font-size: var(--fs-h2);
+  font-weight: 600;
+  line-height: var(--lh-head);
+  letter-spacing: var(--tracking-head);
+  max-width: 30ch;
+}
+
+.h3 {
+  font-size: var(--fs-h3);
+  font-weight: 600;
+  line-height: var(--lh-head);
+  letter-spacing: var(--tracking-head);
+  max-width: 32ch;
+}

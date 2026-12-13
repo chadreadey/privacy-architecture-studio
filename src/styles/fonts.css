@@ -1,0 +1,11 @@
+/*
+ * Self-hosted fonts (no Google Fonts request). Imported once from src/main.tsx.
+ * Literata: opsz + wght axes, so display sizes get the tighter high-contrast cut.
+ * IBM Plex Sans: wght axis. JetBrains Mono: wght axis.
+ * All three include Greek, so ε, δ and similar render in the intended face.
+ */
+@import '@fontsource-variable/literata/opsz.css';
+@import '@fontsource-variable/literata/opsz-italic.css';
+@import '@fontsource-variable/ibm-plex-sans/wght.css';
+@import '@fontsource-variable/ibm-plex-sans/wght-italic.css';
+@import '@fontsource-variable/jetbrains-mono/wght.css';

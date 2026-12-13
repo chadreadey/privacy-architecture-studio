@@ -1,0 +1,237 @@
+/* Specimen-only layout. Screens should not import this file. */
+
+.mastNote {
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--ink-3);
+}
+
+@media (max-width: 479px) {
+  .mastNote {
+    display: none;
+  }
+}
+
+.small {
+  font-size: var(--fs-xs);
+  color: var(--ink-2);
+}
+
+/* ---- Opening ---- */
+.opening {
+  display: grid;
+  gap: var(--sp-8);
+  padding-top: clamp(var(--sp-7), 8vw, var(--sp-10));
+  padding-bottom: var(--sp-8);
+}
+
+.openingText {
+  display: grid;
+  gap: var(--sp-5);
+  justify-items: start;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-3);
+  margin-top: var(--sp-2);
+}
+
+.openingGraphic {
+  padding-top: var(--sp-5);
+}
+
+@media (min-width: 1024px) {
+  .opening {
+    grid-template-columns: minmax(0, 1.5fr) minmax(18rem, 1fr);
+    column-gap: var(--col-gap);
+    align-items: center;
+    min-height: calc(100dvh - var(--masthead-h));
+    padding-top: var(--sp-7);
+  }
+
+  .openingGraphic {
+    padding: var(--sp-5) 0 var(--sp-5) var(--sp-6);
+    border-left: var(--hair) solid var(--line);
+  }
+}
+
+/* ---- Chapters ---- */
+.chapter {
+  padding-top: var(--sp-7);
+}
+
+.panel {
+  display: grid;
+  gap: var(--sp-5);
+  padding-left: var(--sp-5);
+  border-left: var(--hair) solid var(--line);
+}
+
+@media (max-width: 1023px) {
+  .panel {
+    padding: var(--sp-5) 0 0;
+    border-left: 0;
+    border-top: var(--rule-w) solid var(--ink);
+  }
+}
+
+.panelHead {
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.added {
+  display: grid;
+  gap: var(--sp-3);
+  padding-top: var(--sp-4);
+  border-top: var(--hair) solid var(--line);
+}
+
+.question {
+  margin-top: var(--sp-7);
+  min-height: 34rem;
+}
+
+.qBody {
+  display: grid;
+  gap: var(--sp-4);
+}
+
+.qBody > [role='group'] {
+  margin-top: var(--sp-3);
+}
+
+.nav {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  padding-top: var(--sp-5);
+  border-top: var(--hair) solid var(--line);
+}
+
+/* ---- Result ---- */
+.verdict {
+  justify-items: start;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: var(--sp-5);
+  width: 100%;
+  margin-top: var(--sp-5);
+}
+
+.callouts {
+  display: grid;
+  gap: var(--sp-4);
+  width: 100%;
+  max-width: 48rem;
+  margin-top: var(--sp-4);
+}
+
+.explainer {
+  display: grid;
+  gap: var(--sp-5);
+  padding: var(--sp-5);
+  border-radius: var(--radius-md);
+  background: var(--paper-2);
+}
+
+.explainerStats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: var(--sp-5);
+}
+
+.techLine {
+  display: grid;
+  margin: 0;
+  border-top: var(--hair) solid var(--line);
+}
+
+.techLine li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  padding: var(--sp-3) 0;
+  border-bottom: var(--hair) solid var(--line);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+}
+
+.noteWord {
+  font-size: var(--fs-xs);
+  color: var(--ink-3);
+}
+
+/* ---- System sheet ---- */
+.swatches {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+  gap: var(--sp-5);
+  margin: 0;
+}
+
+.swatches li {
+  display: grid;
+  gap: var(--sp-1);
+}
+
+.chip {
+  display: block;
+  height: 4rem;
+  border: var(--hair) solid var(--line);
+  border-radius: var(--radius-xs);
+}
+
+.swName {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+
+.swNote {
+  font-size: var(--fs-micro);
+  color: var(--ink-2);
+}
+
+.typeScale {
+  display: grid;
+  gap: var(--sp-4);
+  padding-top: var(--sp-5);
+  border-top: var(--hair) solid var(--line);
+}
+
+.tsDisplay {
+  font-family: var(--font-display);
+  font-size: var(--fs-display);
+  font-weight: 500;
+  line-height: var(--lh-tight);
+  letter-spacing: var(--tracking-display);
+}
+
+.tsH2 {
+  font-family: var(--font-display);
+  font-size: var(--fs-h2);
+  font-weight: 600;
+  line-height: var(--lh-head);
+}
+
+.tsLede {
+  font-family: var(--font-display);
+  font-size: var(--fs-lede);
+}
+
+.tsBody {
+  max-width: var(--measure);
+}
+
+.tsMono {
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+}

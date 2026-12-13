@@ -1,0 +1,169 @@
+.group {
+  display: grid;
+  gap: var(--sp-2);
+}
+
+.choice {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--sp-4);
+  width: 100%;
+  min-height: 4rem;
+  padding: var(--sp-3) var(--sp-4) var(--sp-3) var(--sp-4);
+  border: var(--hair) solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+  color: var(--ink);
+  text-align: left;
+  transition-property: background-color, border-color, transform;
+  transition-duration: var(--dur-fast);
+  transition-timing-function: var(--ease-out);
+}
+
+.choice:hover:not(:disabled) {
+  border-color: var(--ink);
+  background: var(--paper-2);
+}
+
+.choice:active:not(:disabled) {
+  transform: scale(0.99);
+  transition-duration: var(--dur-instant);
+}
+
+.choice:disabled {
+  opacity: 0.45;
+}
+
+.selected,
+.selected:hover:not(:disabled) {
+  border-color: var(--accent);
+  background: var(--accent-tint);
+}
+
+/* Sliding bar on the left edge marks the chosen option; moves between options. */
+.bar {
+  position: absolute;
+  left: -1px;
+  top: -1px;
+  bottom: -1px;
+  width: 5px;
+  border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+  background: var(--accent);
+}
+
+.key {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border: var(--hair) solid var(--line-strong);
+  border-radius: var(--radius-xs);
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--ink-2);
+  transition-property: background-color, color, border-color;
+  transition-duration: var(--dur-fast);
+  transition-timing-function: var(--ease-out);
+}
+
+.selected .key {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--white);
+}
+
+.text {
+  display: grid;
+  gap: 0.15rem;
+}
+
+.label {
+  font-size: var(--fs-lg);
+  font-weight: 500;
+  line-height: var(--lh-snug);
+  text-wrap: pretty;
+}
+
+.hint {
+  font-size: var(--fs-sm);
+  line-height: 1.45;
+  color: var(--ink-2);
+}
+
+.check {
+  width: 1.125rem;
+  height: 1.125rem;
+  color: var(--accent);
+  opacity: 0;
+  transform: scale(0.6);
+  transition-property: opacity, transform;
+  transition-duration: var(--dur-fast);
+  transition-timing-function: var(--ease-out);
+}
+
+.selected .check {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* "Unknown" option: the key is amber-outlined before and after choosing. */
+.unknown .key {
+  border-style: dashed;
+  border-color: var(--amber-mark);
+  color: var(--amber-ink);
+}
+
+.unknown.selected,
+.unknown.selected:hover:not(:disabled) {
+  border-color: var(--amber-mark);
+  background: var(--amber-tint);
+}
+
+.unknown.selected .bar {
+  background: var(--amber-mark);
+}
+
+.unknown.selected .key {
+  border-style: solid;
+  background: var(--amber-ink);
+  border-color: var(--amber-ink);
+  color: var(--white);
+}
+
+.unknown.selected .check {
+  color: var(--amber-ink);
+}
+
+.openNote {
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--amber-ink);
+}
+
+.help {
+  margin-top: var(--sp-2);
+  font-size: var(--fs-xs);
+  color: var(--ink-3);
+}
+
+.help kbd {
+  padding: 0 0.25rem;
+  border: var(--hair) solid var(--line-strong);
+  border-radius: var(--radius-xs);
+  font-size: var(--fs-micro);
+}
+
+@media (hover: none) {
+  .help {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .choice:active:not(:disabled) {
+    transform: none;
+  }
+}

@@ -1,0 +1,62 @@
+.rule {
+  display: inline-flex;
+  align-items: center;
+  height: 1.5rem;
+  padding: 0 0.4rem;
+  border: var(--hair) solid var(--line-strong);
+  border-radius: var(--radius-xs);
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  font-weight: 560;
+  letter-spacing: var(--tracking-mono);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  white-space: nowrap;
+  vertical-align: 0.08em;
+  justify-self: start;
+  transition-property: background-color, color, border-color;
+  transition-duration: var(--dur-fast);
+  transition-timing-function: var(--ease-out);
+}
+
+button.rule {
+  position: relative;
+}
+
+/* Expand the hit area to 24px+ without changing the chip's look. */
+button.rule::after {
+  content: '';
+  position: absolute;
+  inset: -4px -2px;
+}
+
+button.rule:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.fired {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.active,
+button.rule.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--white);
+}
+
+.list {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1);
+  vertical-align: middle;
+}
+
+.vertical {
+  flex-direction: column;
+  align-items: flex-end;
+}
