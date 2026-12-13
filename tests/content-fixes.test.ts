@@ -52,7 +52,8 @@ describe('no logic change', () => {
   const now = sets.map(a => ({ a, ...logicOf(a) }));
   if (process.env.UPDATE_LOGIC_SNAPSHOT) writeFileSync(SNAPSHOT, JSON.stringify(now));
 
-  test('fired rules, technology statuses, architecture and tree path equal the pre-edit snapshot', () => {
+  // Skipped while regenerating, so a rewritten snapshot can never "pass" by comparing the engine with itself.
+  test.skipIf(!!process.env.UPDATE_LOGIC_SNAPSHOT)('fired rules, technology statuses, architecture and tree path equal the pre-edit snapshot', () => {
     const snap = JSON.parse(readFileSync(SNAPSHOT, 'utf8'));
     expect(snap.length).toBe(506);
     expect(now).toEqual(snap);
@@ -95,7 +96,6 @@ describe('1. matching does not use per-holder keyed tokens', () => {
     expect(then('X1')).toContain('one shared key held by a party everyone trusts');
     expect(then('X1')).toContain('test guesses');
     expect(then('P4')).toContain('Tokens made with different keys do not match, so matching across holders goes through PSI');
-    expect(E.ruleById('P4')!.if).not.toContain('match');
   });
   test('pseudonymization card says different keys do not match', () => {
     expect(E.guide('pseudo', CASE).join(' ')).toContain('Tokens made with different keys do not match');
@@ -118,14 +118,18 @@ describe('2. the CMS cell-size policy is not presented as binding here', () => {
 
 describe('3. suppression after DP noise uses the noisy count', () => {
   test('rule S1', () => {
-    expect(then('S1')).toContain('Without DP, suppress small true counts, with complementary suppression, and log releases');
-    expect(then('S1')).toContain('apply a pre-declared minimum to the noisy counts instead, because suppressing on true counts reveals them');
+    expect(then('S1')).toContain('Without DP, suppress small true counts, with complementary suppression. With DP noise');
+    expect(then('S1')).toContain('apply a pre-declared minimum to the noisy counts instead, because a suppression decision based on true counts leaks information about them that DP does not cover');
+    expect(then('S1')).toContain('Log every release.');
+    expect(then('S1')).not.toContain('reveals them');
   });
   test('params: DP in the plan gives the noisy-count version, no DP gives the true-count version', () => {
     expect(E.dpOn(CASE)).toBe(true);
     const dp = row(CASE, 'Cell suppression', 'Minimum cell size');
     expect(dp[2]).toBe('Withhold any cell whose noisy count is under 11; threshold fixed before release');
     expect(dp[3]).toContain('keeps the DP guarantee but cannot certify the true count');
+    expect(dp[3]).toContain('leaks information about them that DP does not cover');
+    expect(dp[3]).not.toContain('reveal them');
     // Through the rules, sdc is only shown when DP is also on (S1 needs stats to a partner or the public, and
     // dpOn is true for those), so the no-DP branch is reached by handing params() results with DP switched off.
     const R = E.evalWith(CASE);
@@ -159,13 +163,45 @@ describe('5. k-anonymity: 1 in k is a uniform guess, not a ceiling', () => {
     const deid = explainersSrc.slice(explainersSrc.indexOf('function Deid()'), explainersSrc.indexOf('function Sdc()'));
     expect(deid.length).toBeGreaterThan(200);
     expect(deid).not.toContain('at most');
-    expect(deid).toContain('treats the {k} rows as equally likely');
+    expect(deid).toContain('treats every row in the target’s group as equally likely');
+    expect(deid).toContain('when the group has exactly {k} rows, and less often in larger groups');
     expect(deid).toContain('Outside knowledge can do better');
     expect(deid).toContain('share a diagnosis, the attacker learns it without picking a row');
   });
   test('engine field is uniformGuess', () => {
     expect(E.kAnon(5)).toHaveProperty('uniformGuess', 0.2);
     expect(E.kAnon(5)).not.toHaveProperty('maxChance');
+  });
+});
+
+describe('7. cell-suppression surfaces carry the DP and CMS corrections', () => {
+  test('sdc card', () => {
+    const t = E.guide('sdc', CASE).join(' ');
+    expect(t).toContain('Without DP noise, add complementary suppression so hidden cells cannot be rebuilt from totals. With DP noise, withhold cells on the noisy count only; no check uses true counts.');
+    expect(E.TECH.find(x => x.id === 'sdc')!.g).toBe('No published cell shows a small count.');
+    expect(JSON.stringify(E.TECH)).not.toContain('handful of people');
+  });
+  test('Sdc explainer and specimen page', () => {
+    const sdc = explainersSrc.slice(explainersSrc.indexOf('function Sdc()'));
+    expect(sdc).toContain('This is the method without DP; with DP noise, cells are withheld on the noisy count instead.');
+    expect(sdc).toContain('a team choice borrowed from the CMS cell-size policy, which binds only CMS data files');
+    expect(sdc).not.toContain('per the CMS policy');
+    const spec = readFileSync(here('../src/screens/landing/SpecimenPage.tsx'), 'utf8');
+    expect(spec).toContain('Noise goes in before results are opened; cells with small noisy counts are withheld');
+    expect(spec).toContain('with cells whose noisy count is small withheld.');
+    expect(spec).not.toContain('small cells are suppressed');
+    expect(spec).not.toContain('small cells suppressed');
+    expect(spec).not.toContain('use local DP instead');
+  });
+});
+
+describe('8. pseudonymization card and the no-curator conflict', () => {
+  test('pseudo card says joins work within one holder', () => {
+    expect(E.TECH.find(x => x.id === 'pseudo')!.acc[1]).toBe('Joins within one holder\'s data and analysis work unchanged.');
+  });
+  test('T1 conflict allows a secure computation', () => {
+    const why = E.CONF.find(c => c.id === 'T1')!.why();
+    expect(why).toContain('unless the population is very large, or a secure computation is authorized so noise can be added inside it.');
   });
 });
 

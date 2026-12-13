@@ -34,7 +34,7 @@ import { JourneySketch } from '../../design/specimen/JourneySketch';
 import { TreeSketch, type Curator } from '../../design/specimen/TreeSketch';
 import s from '../../design/specimen/Specimen.module.css';
 
-/* ---- Sample data (verbatim rule text from docs/handoff.md, Appendix C) ---- */
+/* ---- Sample data (rule text from the rulebook (src/engine/rules.ts); X1, S1, C1, L1 follow the corrected wording) ---- */
 
 const RULE_TEXT: Record<string, string> = {
   X1: 'Match with a PSI protocol so non-matching patients stay hidden. Keyed-hash linkage works only if both sides use one shared key held by a party everyone trusts, and that party can then test guesses against it.',
@@ -46,7 +46,7 @@ const RULE_TEXT: Record<string, string> = {
   F2: 'Federated analytics: each site computes its own aggregates, combined centrally or with MPC.',
   F5: "Federated analytics alone cannot join one organization's values to another's patients; the join needs PSI plus MPC.",
   K3: 'Choose honest-but-curious or malicious security before choosing a protocol: could a partner cheat the protocol?',
-  S1: 'Without DP, suppress small true counts, with complementary suppression, and log releases. With DP noise, apply a pre-declared minimum to the noisy counts instead, because suppressing on true counts reveals them.',
+  S1: 'Without DP, suppress small true counts, with complementary suppression. With DP noise, apply a pre-declared minimum to the noisy counts instead, because a suppression decision based on true counts leaks information about them that DP does not cover. Log every release.',
   C4: 'DP is advisable if the partner could combine results with outside data; decide with the privacy officer.',
   B1: 'Set a total epsilon, split it across planned releases, and record each release.',
   C1: 'Central DP with a curator who sees raw records is not available. Local DP needs no further trust. If a secure computation or secure aggregation is authorized, noise can be added inside it instead, at better accuracy.',
@@ -291,7 +291,7 @@ function ResultStory() {
         <Prose size="lede">
           <p>
             Two hospitals and an insurer compute jointly without pooling records. Results reach the biotech partner only as
-            aggregates, with small cells suppressed.
+            aggregates, with cells whose noisy count is small withheld.
           </p>
         </Prose>
         <div className={s.stats}>
@@ -391,7 +391,7 @@ function ResultStory() {
         <Section onEnter={() => setStage(4)} labelledBy="h-4" divider>
           <Kicker marker="4">Release</Kicker>
           <Headline level={3} size="h2" id="h-4">
-            Noise goes in before results are opened, then small cells are suppressed
+            Noise goes in before results are opened; cells with small noisy counts are withheld
           </Headline>
           <Provenance rules={['C4', 'B1', 'S1']} textOf={textOf}>
             <Prose>

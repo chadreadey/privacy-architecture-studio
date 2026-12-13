@@ -24,7 +24,7 @@ export interface Conflict {
 export const CONF: readonly Conflict[] = [
 {id:'T1',keys:['curator','acc'],test:a=>a.curator==='no'&&a.goal!=='ops'&&a.acc==='high'&&['stats','model','share'].includes(a.goal),
  t:'Nobody may see raw records, yet results must be highly precise',
- why:()=>`With no trusted curator the tool recommends local DP, which adds noise to every person's answer before collection. At ε = 1 a yes/no rate from 1,000 people is accurate only to about ±${PTS(RRW(1,1000))} points, and from 100,000 people to about ±${PTS(RRW(1,1e5))}. High precision is out of reach unless the population is very large.`,
+ why:()=>`With no trusted curator the tool recommends local DP, which adds noise to every person's answer before collection. At ε = 1 a yes/no rate from 1,000 people is accurate only to about ±${PTS(RRW(1,1000))} points, and from 100,000 people to about ±${PTS(RRW(1,1e5))}. High precision is out of reach unless the population is very large, or a secure computation is authorized so noise can be added inside it.`,
  keep:'The tool keeps Q14: who may see the data is a hard constraint, precision is a requirement. Local DP stays the recommendation, marked provisional.',rv:['acc','curator']},
 {id:'T2',keys:['curator','small'],test:a=>a.curator==='no'&&a.goal!=='ops'&&a.small==='small',
  t:'Nobody may see raw records, yet groups under 100 must be reported',

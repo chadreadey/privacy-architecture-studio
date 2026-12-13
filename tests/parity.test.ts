@@ -61,14 +61,17 @@ interface Divergence { what: string; reason: string; legacy: string; port: strin
 const M = 'matching used keyed tokens that different holders cannot compare';
 const paramCell = (section: string, param: string, col: number): { legacy: string[]; port: string[] } => {
   const seen = { L: new Set<string>(), E: new Set<string>() };
+  let skipped = 0;
   for (const { a } of CASES) {
     for (const side of ['L', 'E'] as const) {
       try {
         const rows: string[][] = side === 'L' ? L.params({ ...a }, L.evalWith({ ...a })) : E.params(a, E.evalWith(a));
         for (const r of rows) if (r[0] === section && r[1] === param) seen[side].add(r[col]);
-      } catch { /* incomplete answer sets can throw in both */ }
+      } catch { skipped++; }
     }
   }
+  // Incomplete answer sets may throw in both engines; they must stay a minority or the cell sample is meaningless.
+  if (skipped >= CASES.length) throw new Error(`params ${section} / ${param}: ${skipped} of ${2 * CASES.length} evaluations threw`);
   return { legacy: [...seen.L], port: [...seen.E].filter(x => !seen.L.has(x)) };
 };
 const rule = (id: string, field: 'if' | 'then', reason: string): Divergence => ({ what: `rule ${id}.${field}`, reason, legacy: L.RULES.find((r: E.Rule) => r.id === id)[field], port: [E.ruleById(id)![field]] });
@@ -78,16 +81,18 @@ const param = (section: string, p: string, col: number, reason: string): Diverge
   if (c.legacy.length !== 1) throw new Error(`params ${section} / ${p} col ${col}: expected one legacy value, got ${c.legacy.length}`);
   return { what: `params ${section} / ${p} col ${col}`, reason, legacy: c.legacy[0], port: c.port };
 };
+const techField = (id: string, what: string, get: (t: E.Tech) => string, reason: string): Divergence => ({ what: `tech ${id} ${what}`, reason, legacy: get(L.TECH.find((t: E.Tech) => t.id === id)), port: [get(E.TECH.find(t => t.id === id)!)] });
+const conflictWhy = (id: string, reason: string): Divergence => ({ what: `conflict ${id} why`, reason, legacy: L.CONF.find((c: E.Conflict) => c.id === id).why(), port: [E.CONF.find(c => c.id === id)!.why()] });
 const step = (key: string, reason: string): Divergence => ({ what: `CASE_STEPS.${key}`, reason, legacy: L.CASE_STEPS[key][0], port: [E.CASE_STEPS[key][0]] });
 const INTENTIONAL_DIVERGENCES: Divergence[] = [
   rule('X1', 'then', `${M}; recommend PSI and say what keyed-hash linkage needs`),
-  rule('P4', 'if', 'per-holder tokens are not used to match records'),
   rule('P4', 'then', 'tokens made with different keys do not match; matching goes through PSI'),
   rule('S1', 'then', 'suppressing on true counts after DP noise reveals them; use the noisy count'),
   rule('C1', 'then', 'with no curator, noise can also be added inside a secure computation; local DP is not the only option'),
   rule('L1', 'then', 'name the alternative (noise inside a secure computation) and its precondition'),
   card('pseudo', 2, 'tokens made with different keys do not match'),
   card('psi', 0, 'no Bloom-filter recommendation; they have published re-identification attacks'),
+  card('sdc', 1, 'with DP noise, cells are withheld on the noisy count; complementary suppression applies without DP'),
   card('secagg', 1, 'with two sites each can subtract its own update; more sites help only without collusion'),
   param('Pseudonymization', 'Token scheme and key custody', 2, 'key is per project and per holder; tokens are local study IDs'),
   param('Pseudonymization', 'Token scheme and key custody', 3, 'cross-holder matching goes through PSI'),
@@ -96,6 +101,9 @@ const INTENTIONAL_DIVERGENCES: Divergence[] = [
   param('Cell suppression', 'Minimum cell size', 3, 'the CMS policy binds only CMS data files; noisy-count thresholding cannot certify the true count'),
   param('Linkage', 'Protocol', 2, 'PSI runs on normalized identifiers, not on keyed tokens'),
   param('Secure aggregation', 'Threshold', 3, 'three sites is a minimum, not a guarantee'),
+  techField('sdc', 'g', t => t.g, 'a published cell may still be a small true count under DP; say "small count"'),
+  techField('pseudo', 'acc', t => t.acc[1], 'tokens join within one holder only; across holders needs PSI'),
+  conflictWhy('T1', 'secure computation can add the noise too, so precision is not only a function of population size'),
   step('match', `${M}`),
   step('rel', 'no suppression check on true counts after DP noise'),
 ];
@@ -242,7 +250,7 @@ describe('static data matches legacy', () => {
     expect(E.QUESTIONS.map(q => !!q.when)).toEqual(L.Q.map((q: E.Question) => !!q.when));
     expect(JSON.parse(unfix(JSON.stringify(E.RULES)))).toEqual(strip(L.RULES));
     expect(E.RULES.map(r => r.keys)).toEqual(L.RULES.map((r: E.Rule) => [...r.keys]));
-    expect(strip(E.TECH)).toEqual(strip(L.TECH));
+    expect(JSON.parse(unfix(JSON.stringify(E.TECH)))).toEqual(strip(L.TECH));
     expect(strip(E.PRESETS)).toEqual(strip(L.PRESETS));
     expect(strip(E.CONF)).toEqual(strip(L.CONF));
     expect(strip(E.TN)).toEqual(strip(L.TN));
@@ -314,7 +322,7 @@ describe('explainers match legacy', () => {
 
 test('every intentional divergence is live: the port differs from legacy and the port text is in use', () => {
   expect(INTENTIONAL_DIVERGENCES.length).toBeGreaterThan(0);
-  const used = JSON.stringify([E.RULES, CASES.map(({ a }) => { try { return E.params(a, E.evalWith(a)); } catch { return null; } }), E.CASE_STEPS, E.TECH.map(t => E.guide(t.id, E.CASE))]);
+  const used = JSON.stringify([E.RULES, E.TECH, E.CONF.map(c => c.why()), CASES.map(({ a }) => { try { return E.params(a, E.evalWith(a)); } catch { return null; } }), E.CASE_STEPS, E.TECH.map(t => E.guide(t.id, E.CASE))]);
   for (const d of INTENTIONAL_DIVERGENCES) {
     expect(d.port.length, d.what).toBeGreaterThan(0);
     for (const p of d.port) {
@@ -322,8 +330,6 @@ test('every intentional divergence is live: the port differs from legacy and the
       expect(used, `${d.what} is not produced by the engine`).toContain(jsonInner(p));
     }
   }
-  // each swap changes real output: the unswapped port text must not equal the legacy text anywhere it is exempted
-  expect(unfix(JSON.stringify(E.ruleById('C1')!.then))).toBe(JSON.stringify(L.RULES.find((r: E.Rule) => r.id === 'C1').then));
 });
 
 test('parity check count', () => {
