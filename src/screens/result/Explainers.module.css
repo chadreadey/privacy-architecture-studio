@@ -1,0 +1,267 @@
+/* Explainer plates: paper-2 inset ground, no border, 6px radius (design-system §6). */
+.plate {
+  display: grid;
+  gap: var(--sp-4);
+  padding: var(--sp-5);
+  border-radius: var(--radius-md);
+  background: var(--paper-2);
+}
+
+.plateHead {
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.lapTitle {
+  font-family: var(--font-display);
+  font-size: var(--fs-h3);
+  font-weight: 600;
+  line-height: var(--lh-head);
+  letter-spacing: var(--tracking-head);
+  text-wrap: balance;
+}
+
+.controls {
+  display: grid;
+  gap: var(--sp-5);
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: var(--sp-5);
+}
+
+.stats3 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: var(--sp-5);
+}
+
+.out {
+  display: grid;
+  gap: var(--sp-3);
+  font-size: var(--fs-sm);
+  line-height: 1.55;
+  max-width: var(--measure);
+}
+
+.out b {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.note {
+  font-size: var(--fs-sm);
+  line-height: 1.55;
+  color: var(--ink-2);
+  max-width: var(--measure);
+}
+
+/* Meter: hairline track, cobalt fill scaled with transform. */
+.meter {
+  display: block;
+  height: 6px;
+  border-radius: var(--radius-xs);
+  background: var(--paper-3);
+  overflow: hidden;
+}
+
+.meterFill {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transform-origin: left center;
+  transition-property: transform;
+  transition-duration: var(--dur-fast);
+  transition-timing-function: var(--ease-out);
+}
+
+.meterStrong {
+  background: var(--ink);
+}
+
+/* k-anonymity dots: the first dot is the target. */
+.dots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-width: 26rem;
+}
+
+.dot,
+.dotOn {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 1.5px solid var(--line-strong);
+}
+
+.dotOn {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+/* Cell suppression: hidden cells muted, complementary cells dashed. Neither uses amber or red. */
+.cellHidden,
+.cellComp {
+  display: inline-block;
+  padding: 0 var(--sp-2);
+  border-radius: var(--radius-xs);
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  color: var(--ink-3);
+  background: var(--paper-3);
+}
+
+.cellComp {
+  background: transparent;
+  outline: 1.5px dashed var(--line-strong);
+  outline-offset: -1.5px;
+}
+
+/* Who sees what */
+.who {
+  display: grid;
+  gap: var(--sp-3);
+}
+
+.whoRow {
+  display: grid;
+  gap: var(--sp-1);
+}
+
+.whoRow dt {
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.whoRow dd {
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+}
+
+@media (min-width: 600px) {
+  .whoRow {
+    grid-template-columns: 10rem minmax(0, 1fr);
+    gap: var(--sp-4);
+  }
+}
+
+/* Laplace slider ticks under the track */
+.ticks {
+  position: relative;
+  height: 2.4rem;
+  margin-top: var(--sp-2);
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  color: var(--ink-3);
+}
+
+.tick,
+.tickDef {
+  position: absolute;
+  top: 0;
+  line-height: 1.2;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.tickDef {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+@media (max-width: 599px) {
+  .tickMinor {
+    display: none;
+  }
+}
+
+.inputs {
+  display: grid;
+  gap: var(--sp-4);
+}
+
+@media (min-width: 600px) {
+  .inputs {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.field {
+  display: grid;
+  gap: var(--sp-1);
+  align-content: start;
+}
+
+.fieldLabel {
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  line-height: var(--lh-snug);
+}
+
+.fieldHint {
+  font-size: var(--fs-xs);
+  color: var(--ink-3);
+}
+
+.number {
+  min-height: 44px;
+  margin-top: var(--sp-1);
+  padding: 0 var(--sp-3);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Laplace curve */
+.curve {
+  display: grid;
+  gap: var(--sp-2);
+}
+
+.curve svg {
+  width: 100%;
+  max-width: 34rem;
+  height: auto;
+}
+
+.band {
+  fill: var(--accent-tint);
+}
+
+.area {
+  fill: var(--accent);
+  fill-opacity: 0.16;
+}
+
+.line {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+
+.axis {
+  stroke: var(--line-strong);
+}
+
+.truth {
+  stroke: var(--ink);
+  stroke-dasharray: 3 3;
+}
+
+.axisText,
+.axisTextInk {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  fill: var(--ink-3);
+}
+
+.axisTextInk {
+  fill: var(--ink);
+}
