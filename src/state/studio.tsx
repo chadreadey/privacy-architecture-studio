@@ -5,7 +5,7 @@
  * One difference from the prototype, set by docs/design-system.md: choosing an option does not
  * advance; Next (or Enter) does.
  */
-import { createContext, useContext, useEffect, useMemo, useReducer, useRef, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useMemo, useReducer, type ReactNode } from 'react';
 import {
   PRESETS,
   QN,
@@ -15,11 +15,14 @@ import {
   isComplete,
   nextQuestion,
   previousQuestion,
+  snapshot,
   visibleQuestions,
   type Answers,
+  type LaplaceState,
   type QuestionId,
+  type Snapshot,
 } from '../engine';
-import { loadSaved, save, type View } from './storage';
+import { loadSaved, readLaplace, save, type View } from './storage';
 
 export type { View } from './storage';
 
@@ -36,8 +39,10 @@ export interface StudioState {
   editing: boolean;
   /** Direction of the last step, for the question transition. */
   dir: 1 | -1;
-  /** Bumped when the Laplace slider state must be dropped (Start fresh, a worked example). */
-  lpEpoch: number;
+  /** Laplace slider state, or null for the default. Dropped on Start fresh and a worked example (legacy lpNew). */
+  lp: LaplaceState | null;
+  /** Result snapshot taken when the user left the result to change answers, for "What changed". */
+  before: Snapshot | null;
 }
 
 export type StudioAction =
@@ -50,9 +55,10 @@ export type StudioAction =
   | { type: 'start' }
   | { type: 'showResult' }
   | { type: 'edit'; id: QuestionId }
-  | { type: 'home' };
+  | { type: 'home' }
+  | { type: 'setLaplace'; lp: LaplaceState };
 
-const blank: StudioState = { answers: {}, cast: -1, lastAnswered: null, qi: null, view: 'landing', editing: false, dir: 1, lpEpoch: 0 };
+const blank: StudioState = { answers: {}, cast: -1, lastAnswered: null, qi: null, view: 'landing', editing: false, dir: 1, lp: null, before: null };
 
 /** Keep the state consistent: the result needs every visible question answered (legacy render()). */
 function normalize(s: StudioState): StudioState {
@@ -75,16 +81,16 @@ function reduce(s: StudioState, x: StudioAction): StudioState {
     case 'next': {
       const q = currentQuestion(a, s.qi);
       if (a[q.id] === undefined) return s;
-      if (s.editing) {
+      // Editing with questions still open (an edit revealed a new one): go answer it.
+      if (s.editing && !isComplete(a)) {
         const f = firstOpen(a);
         return f ? { ...s, qi: f.id, dir: 1 } : { ...s, editing: false, view: 'result' };
       }
       const nx = nextQuestion(a, q.id);
-      return nx ? { ...s, qi: nx.id, dir: 1 } : { ...s, view: 'result' };
+      return nx ? { ...s, qi: nx.id, dir: 1 } : { ...s, editing: false, view: 'result' };
     }
     case 'back': {
       const q = currentQuestion(a, s.qi);
-      if (s.editing && isComplete(a)) return { ...s, editing: false, view: 'result' };
       const pv = previousQuestion(a, q.id);
       return pv ? { ...s, qi: pv.id, dir: -1 } : { ...s, view: 'landing' };
     }
@@ -92,15 +98,22 @@ function reduce(s: StudioState, x: StudioAction): StudioState {
       const from = s.qi ? QN[s.qi] : 0;
       return { ...s, view: 'questions', qi: x.id, dir: QN[x.id] >= from ? 1 : -1 };
     }
-    case 'edit':
-      return { ...s, view: 'questions', qi: x.id, editing: true, dir: 1 };
+    case 'edit': {
+      let before: Snapshot | null = null;
+      try {
+        before = snapshot(a);
+      } catch {
+        /* no diff if the snapshot cannot be taken */
+      }
+      return { ...s, view: 'questions', qi: x.id, editing: true, dir: 1, before };
+    }
     case 'loadPreset': {
       const p = PRESETS[x.i];
       if (!p) return s;
-      return { ...blank, answers: { ...p[2] }, cast: x.i, view: 'result', lpEpoch: s.lpEpoch + 1 };
+      return { ...blank, answers: { ...p[2] }, cast: x.i, view: 'result' };
     }
     case 'startFresh':
-      return { ...blank, view: 'questions', qi: Q[0].id, lpEpoch: s.lpEpoch + 1 };
+      return { ...blank, view: 'questions', qi: Q[0].id };
     case 'start': {
       const f = firstOpen(a);
       if (Object.keys(a).length && f) return { ...s, view: 'questions', qi: f.id, dir: 1 };
@@ -110,6 +123,8 @@ function reduce(s: StudioState, x: StudioAction): StudioState {
       return { ...s, view: 'result', editing: false };
     case 'home':
       return { ...s, view: 'landing', editing: false };
+    case 'setLaplace':
+      return { ...s, lp: x.lp };
   }
 }
 
@@ -118,7 +133,7 @@ const reducer = (s: StudioState, x: StudioAction) => normalize(reduce(s, x));
 function init(): StudioState {
   const saved = loadSaved();
   if (!saved) return blank;
-  return normalize({ ...blank, ...saved });
+  return normalize({ ...blank, ...saved, lp: readLaplace() });
 }
 
 export interface StudioActions {
@@ -134,6 +149,7 @@ export interface StudioActions {
   /** From the result: open a question to change it, then return to the result. */
   edit: (id: QuestionId) => void;
   home: () => void;
+  setLaplace: (lp: LaplaceState) => void;
 }
 
 interface StudioValue {
@@ -158,19 +174,14 @@ export function StudioProvider({ children }: { children: ReactNode }) {
       showResult: () => dispatch({ type: 'showResult' }),
       edit: (id) => dispatch({ type: 'edit', id }),
       home: () => dispatch({ type: 'home' }),
+      setLaplace: (lp) => dispatch({ type: 'setLaplace', lp }),
     }),
     [],
   );
 
-  // Persist after every change. The slider state survives unless an action reset it.
-  const epoch = useRef(state.lpEpoch);
+  // Persist after every change, the slider state included.
   useEffect(() => {
-    const keep = epoch.current === state.lpEpoch;
-    epoch.current = state.lpEpoch;
-    save(
-      { answers: state.answers, view: state.view, qi: state.qi, cast: state.cast, lastAnswered: state.lastAnswered },
-      keep,
-    );
+    save({ answers: state.answers, view: state.view, qi: state.qi, cast: state.cast, lastAnswered: state.lastAnswered }, state.lp);
   }, [state]);
 
   const value = useMemo(() => ({ state, actions }), [state, actions]);

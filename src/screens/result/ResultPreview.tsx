@@ -1,7 +1,7 @@
 // Development-only preview of ResultScreen for each worked example plus the professor's conflict
 // case. Served by Vite at /src/screens/result/preview.html; not linked from the app.
 import { useState } from 'react';
-import { PRESETS, type Answers, type QuestionId } from '../../engine';
+import { PRESETS, type Answers, type LaplaceState, type QuestionId } from '../../engine';
 import { AppShell, RuleHighlightProvider } from '../../components/ui';
 import { ResultScreen } from './ResultScreen';
 
@@ -19,8 +19,10 @@ export function ResultPreview() {
   const [answers, setAnswers] = useState<Answers>(OPTIONS[i].answers);
   const [cast, setCast] = useState(OPTIONS[i].cast);
   const [log, setLog] = useState('');
+  const [lp, setLp] = useState<LaplaceState | null>(null);
   const load = (k: number) => {
     setI(k);
+    setLp(null);
     setAnswers({ ...OPTIONS[k].answers });
     setCast(OPTIONS[k].cast);
     window.scrollTo({ top: 0 });
@@ -47,6 +49,8 @@ export function ResultPreview() {
           cast={cast}
           onEdit={(q: QuestionId) => setLog(`onEdit(${q})`)}
           onRestart={() => setLog('onRestart()')}
+          lp={lp}
+          onLaplace={setLp}
           onLoadPreset={(k) => {
             setLog(`onLoadPreset(${k})`);
             load(k);

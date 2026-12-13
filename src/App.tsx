@@ -2,7 +2,7 @@
  * App: one shell, three views (landing, questions, result) driven by the studio store.
  * The design specimen stays reachable at #specimen.
  */
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AppShell, RuleHighlightProvider } from './components/ui';
 import { StudioProvider, useStudio } from './state';
 import { Landing } from './screens/landing/Landing';
@@ -35,9 +35,18 @@ export default function App() {
 function Studio() {
   const { state, actions } = useStudio();
 
-  // Each view change starts at the top of the page.
+  // Each view change starts at the top of the page, with focus on the new view's h1 (not on first
+  // load). Runs after the view's own effects, so focus a view already placed (a question) is kept.
+  const firstView = useRef(true);
   useEffect(() => {
     window.scrollTo({ top: 0 });
+    if (firstView.current) {
+      firstView.current = false;
+      return;
+    }
+    const f = document.activeElement;
+    if (f && f !== document.body && f.isConnected) return;
+    document.querySelector<HTMLElement>('#main h1')?.focus({ preventScroll: true });
   }, [state.view]);
 
   return (
@@ -53,6 +62,9 @@ function Studio() {
           onEdit={actions.edit}
           onRestart={actions.startFresh}
           onLoadPreset={actions.loadPreset}
+          lp={state.lp}
+          onLaplace={actions.setLaplace}
+          before={state.before}
         />
       )}
     </AppShell>

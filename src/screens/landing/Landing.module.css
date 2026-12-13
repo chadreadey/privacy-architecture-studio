@@ -19,6 +19,23 @@
   margin-top: var(--sp-2);
 }
 
+.startSlot {
+  display: contents;
+}
+
+.confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-3);
+  flex-basis: 100%;
+}
+
+.confirm p {
+  flex-basis: 100%;
+  margin: 0;
+}
+
 .facts {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));

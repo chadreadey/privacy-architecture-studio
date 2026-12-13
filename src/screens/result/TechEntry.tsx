@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import { ACCL, TECH, guide, shown, type Answers, type Result, type TechId } from '../../engine';
 import { Provenance, RuleIds, StatusTag } from '../../components/ui';
 import { Explainer } from './Explainers';
@@ -25,7 +26,7 @@ export function TechEntry({ id, R, answers, level, explainer = true, extraNote }
   const r = R.tech[id];
   const g = guide(id, answers);
   const H = `h${level}` as const;
-  const headId = `tech-${id}-${level}`;
+  const headId = useId();
   return (
     <article className={styles.entry} aria-labelledby={headId}>
       <header className={styles.head}>
@@ -80,7 +81,7 @@ export function TechEntry({ id, R, answers, level, explainer = true, extraNote }
 }
 
 /** A collapsed line for a technology assessed here but not in the plan, with its reason. */
-export function TechCollapsed({ id, R, answers }: { id: TechId; R: Result; answers: Answers }) {
+export function TechCollapsed({ id, R, answers, level = 4 }: { id: TechId; R: Result; answers: Answers; level?: 3 | 4 }) {
   const t = TECH.find((x) => x.id === id)!;
   const r = R.tech[id];
   const ids = statusRuleIds(R, id);
@@ -92,7 +93,7 @@ export function TechCollapsed({ id, R, answers }: { id: TechId; R: Result; answe
         <RuleIds ids={ids} textOf={ruleText} />
       </summary>
       <div className={styles.collapsedBody}>
-        <TechEntry id={id} R={R} answers={answers} level={4} />
+        <TechEntry id={id} R={R} answers={answers} level={level} />
       </div>
     </details>
   );

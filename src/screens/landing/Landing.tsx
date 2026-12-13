@@ -2,7 +2,7 @@
  * Opening screen: headline, lede, Start (or Continue / Start fresh), the four facts, and the six
  * worked examples. Copy is the prototype's introHTML, verbatim.
  */
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Button, Headline, Kicker, PageFrame, Prose } from '../../components/ui';
 import { CAST, PRESETS, isComplete } from '../../engine';
 import { inProgress, useStudio } from '../../state';
@@ -28,6 +28,19 @@ export function Landing() {
   const going = inProgress(state.answers);
   const done = Object.keys(state.answers).length > 0 && isComplete(state.answers);
   const headRef = useRef<HTMLDivElement>(null);
+  // Starting over discards a completed set, so it asks first (inline, not window.confirm).
+  const [confirming, setConfirming] = useState(false);
+  const confirmRef = useRef<HTMLDivElement>(null);
+  const startRef = useRef<HTMLDivElement>(null);
+  const firstRender = useRef(true);
+  useEffect(() => {
+    if (firstRender.current) {
+      firstRender.current = false;
+      return;
+    }
+    const box = confirming ? confirmRef.current : startRef.current;
+    box?.querySelector<HTMLElement>('button')?.focus();
+  }, [confirming]);
 
   useEffect(() => {
     headRef.current?.querySelector<HTMLElement>('h1')?.focus({ preventScroll: true });
@@ -50,9 +63,23 @@ export function Landing() {
           </p>
         </Prose>
         <div className={styles.actions}>
-          <Button size="lg" onClick={actions.start}>
-            {going ? 'Continue where you left off' : 'Start'}
-          </Button>
+          {done && confirming ? (
+            <div className={styles.confirm} ref={confirmRef} role="group" aria-labelledby="confirm-new">
+              <p id="confirm-new">Start a new plan? This clears the answers behind your last result.</p>
+              <Button size="lg" onClick={actions.startFresh}>
+                Yes, start a new plan
+              </Button>
+              <Button size="lg" variant="secondary" onClick={() => setConfirming(false)}>
+                Keep my answers
+              </Button>
+            </div>
+          ) : (
+            <div className={styles.startSlot} ref={startRef}>
+              <Button size="lg" onClick={done ? () => setConfirming(true) : actions.start}>
+                {going ? 'Continue where you left off' : done ? 'Start a new plan' : 'Start'}
+              </Button>
+            </div>
+          )}
           {going ? (
             <Button size="lg" variant="secondary" onClick={actions.startFresh}>
               Start fresh

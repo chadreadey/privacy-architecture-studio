@@ -1,6 +1,6 @@
 // Result screen: the data's journey as a scrolled story. Everything here is computed from the
 // engine for the given answers; no text states a conclusion that a rule did not produce.
-import { useEffect, useMemo, useRef, useState, type JSX } from 'react';
+import { useMemo, useState, type JSX } from 'react';
 import { DecisionTree } from '../tree/DecisionTree';
 import {
   CAST,
@@ -75,6 +75,11 @@ export interface ResultScreenProps {
   onEdit: (questionId: QuestionId) => void;
   onRestart: () => void;
   onLoadPreset: (i: number) => void;
+  /** Slider state kept by the studio; null means the default for these answers. */
+  lp: LaplaceState | null;
+  onLaplace: (lp: LaplaceState) => void;
+  /** Snapshot taken when the user left the result to change answers; drives "What changed". */
+  before?: Snapshot | null;
 }
 
 
@@ -88,7 +93,7 @@ const safe = <T,>(f: () => T): T | null => {
 
 const CAND_STATUS: Record<CandidateStatus, UiStatus> = { viable: 'cond', needs: 'ask', excl: 'excl', notneeded: 'notrel' };
 
-export function ResultScreen({ answers, cast, onEdit, onRestart, onLoadPreset }: ResultScreenProps): JSX.Element {
+export function ResultScreen({ answers, cast, onEdit, onRestart, onLoadPreset, lp: lpSaved, onLaplace, before }: ResultScreenProps): JSX.Element {
   const R = useMemo(() => evaluate(answers), [answers]);
   const lead = useMemo(() => safe(() => mapLead(answers, cast)), [answers, cast]);
   const J = useMemo(() => journey(answers, R.tech, cast), [answers, R, cast]);
@@ -101,26 +106,17 @@ export function ResultScreen({ answers, cast, onEdit, onRestart, onLoadPreset }:
   const orig = cast >= 0 ? PRESETS[cast]?.[2] : undefined;
   const vendor = cast >= 0 && orig && answers.extp === orig.extp && CAST[cast]?.v ? CAST[cast].v! : 'Vendor';
 
-  /* Laplace slider state. Lives here because the copied record includes it once moved. Reset when
-     a different worked example (or custom run) is opened, as legacy did on preset load. */
-  const [lp, setLp] = useState<LaplaceState>(() => laplaceInitial(laplaceDefaultN(answers)));
-  const [lpCast, setLpCast] = useState(cast);
-  if (lpCast !== cast) {
-    setLpCast(cast);
-    setLp(laplaceInitial(laplaceDefaultN(answers)));
-  }
+  /* Laplace slider state, kept by the studio (the copied record includes it once moved). The
+     studio drops it on Start fresh and when a worked example opens, as legacy did. */
+  const lp = lpSaved ?? laplaceInitial(laplaceDefaultN(answers));
+  const setLp = onLaplace;
 
-  /* "What changed": diff against the previous answers while the same example stays open. */
-  const prev = useRef<{ a: Answers; cast: number; s: Snapshot | null } | null>(null);
-  const [changes, setChanges] = useState<Change[] | null>(null);
-  useEffect(() => {
+  /* "What changed": diff against the snapshot the studio took when the user left to edit. */
+  const changes = useMemo<Change[] | null>(() => {
+    if (!before) return null;
     const s = safe(() => snapshot(answers));
-    const p = prev.current;
-    if (p && p.a !== answers) {
-      setChanges(p.cast === cast && p.s && s ? diffSnapshots(p.s, s) : null);
-    }
-    prev.current = { a: answers, cast, s };
-  }, [answers, cast]);
+    return s ? diffSnapshots(before, s) : null;
+  }, [before, answers]);
 
   const [active, setActive] = useState<HandoffKey>(H[0]?.key ?? 'prep');
   const goTo = (k: HandoffKey) => {
@@ -403,7 +399,7 @@ function HandoffSection({
             .slice()
             .sort((x, y) => PRI[R.tech[y].st] - PRI[R.tech[x].st])
             .map((id) => (
-              <TechCollapsed key={id} id={id} R={R} answers={answers} />
+              <TechCollapsed key={id} id={id} R={R} answers={answers} level={3} />
             ))}
         </div>
       ) : null}

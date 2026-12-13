@@ -4,6 +4,7 @@
  * the ledger is what the last answer changed, so it should be one scroll away, not hidden.
  */
 import { useEffect, useRef } from 'react';
+import { useIsPresent } from 'motion/react';
 import { Button, ChoiceGroup, Headline, Kicker, PageFrame, Prose, StepTransition, Stepper, StickyLayout, type Chapter, type ChoiceOption } from '../../components/ui';
 import {
   PARTS,
@@ -57,8 +58,8 @@ export function Questionnaire() {
   const q = currentQuestion(a, state.qi);
   const answered = a[q.id] !== undefined;
   const complete = isComplete(a);
-  const backToResult = state.editing && complete;
-  const lastStep = !state.editing && answered && !nextQuestion(a, q.id);
+  // At the last question Next shows the result, unless an edit left questions open (Next goes there).
+  const lastStep = answered && !nextQuestion(a, q.id) && (!state.editing || complete);
   const data = ledger(a, state.lastAnswered);
   const role = treeRole(a, q.id);
 
@@ -74,13 +75,11 @@ export function Questionnaire() {
     if (target) actions.goTo(target.id);
   };
 
-  const primary = () => (backToResult ? actions.showResult() : actions.next());
-
   // Enter moves on (design-system rule: choosing never auto-advances). On a choice that is not yet
   // selected, Enter selects it as usual; on the selected one, or outside any control, it advances.
-  const primaryRef = useRef(primary);
-  primaryRef.current = primary;
-  const canAdvance = answered || backToResult;
+  const primaryRef = useRef(actions.next);
+  primaryRef.current = actions.next;
+  const canAdvance = answered;
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Enter' || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey || isTyping(e.target) || !canAdvance) return;
@@ -114,6 +113,9 @@ export function Questionnaire() {
 
   return (
     <PageFrame className={styles.page}>
+      <h1 className="visually-hidden" tabIndex={-1}>
+        Questionnaire
+      </h1>
       <StickyLayout asideLabel="Your plan so far" aside={aside} asideWidth="wide">
         <Stepper chapters={chaptersFor(a)} currentId={q.s} onSelect={onChapter} />
         <div className={styles.question}>
@@ -122,19 +124,17 @@ export function Questionnaire() {
           </StepTransition>
         </div>
         <div className={styles.nav}>
-          {backToResult ? <span /> : (
-            <Button variant="quiet" onClick={actions.back}>
-              {visibleQuestions(a)[0]?.id === q.id ? 'Back to the start' : 'Previous question'}
-            </Button>
-          )}
+          <Button variant="quiet" onClick={actions.back}>
+            {visibleQuestions(a)[0]?.id === q.id ? 'Back to the start' : 'Previous question'}
+          </Button>
           <div className={styles.navEnd}>
-            {complete && !backToResult && !lastStep ? (
+            {complete && !lastStep ? (
               <Button variant="secondary" onClick={actions.showResult}>
-                See your result
+                {state.editing ? 'Back to the result' : 'See your result'}
               </Button>
             ) : null}
-            <Button shortcut="Enter" disabled={!canAdvance} onClick={primary}>
-              {backToResult ? 'Back to the result' : lastStep ? 'See your result' : 'Next question'}
+            <Button shortcut="Enter" disabled={!canAdvance} onClick={actions.next}>
+              {lastStep ? (state.editing ? 'Back to the result' : 'See your result') : 'Next question'}
             </Button>
           </div>
         </div>
@@ -147,6 +147,8 @@ function QuestionStep({ q, answers, onAnswer }: { q: Question; answers: Answers;
   const pos = questionPosition(answers, q.id);
   const headId = `q-${q.id}`;
   const hasUnknown = q.o.some((o) => o[0] === 'unknown');
+  // An exiting step (still mounted during the exit animation) must not take number-key shortcuts.
+  const isPresent = useIsPresent();
   const options: ChoiceOption<string>[] = q.o.map((o) => ({ value: o[0], label: optLabel(o), tone: o[0] === 'unknown' ? 'unknown' : 'default' }));
 
   // Focus the headline after each step; bring the question into view if the page was scrolled past it.
@@ -174,7 +176,7 @@ function QuestionStep({ q, answers, onAnswer }: { q: Question; answers: Answers;
         <p>{q.hp}</p>
       </Prose>
       <div data-choices="">
-        <ChoiceGroup labelledBy={headId} options={options} value={answers[q.id]} onChange={(v) => onAnswer(q.id, v)} globalShortcuts />
+        <ChoiceGroup labelledBy={headId} options={options} value={answers[q.id]} onChange={(v) => onAnswer(q.id, v)} globalShortcuts={isPresent} />
       </div>
       {hasUnknown ? (
         <p className={styles.askNote}>

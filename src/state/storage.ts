@@ -4,8 +4,8 @@
  * plus `la` (last-answered question id), which the prototype did not store and ignores.
  * Every read and write is inside try/catch: storage can be missing, full or blocked.
  *
- * The Laplace slider state (`lp`) belongs to the result screen. The store never edits it, but
- * carries it through its own writes; readLaplace / writeLaplace are here for the result screen.
+ * The Laplace slider state (`lp`) is held in the studio store and written with the session;
+ * readLaplace restores it on load.
  */
 import { PRESETS, Q, sanitizeAnswers, type Answers, type LaplaceState, type QuestionId } from '../engine';
 
@@ -52,13 +52,9 @@ export function loadSaved(): Saved | null {
   };
 }
 
-/**
- * Write the session. `keepLaplace` carries over the slider state already stored; false drops it
- * (the prototype resets the slider on Start fresh and when a worked example opens).
- */
-export function save(x: Saved, keepLaplace: boolean): void {
+/** Write the session with the slider state; null leaves `lp` out (the default slider). */
+export function save(x: Saved, lp: LaplaceState | null): void {
   try {
-    const lp = keepLaplace ? readRaw()?.lp : undefined;
     localStorage.setItem(
       STORAGE_KEY,
       JSON.stringify({ a: x.answers, view: toLegacy[x.view], qi: x.qi, cast: x.cast, la: x.lastAnswered, ...(lp ? { lp } : {}) }),
@@ -76,14 +72,4 @@ export function readLaplace(): LaplaceState | null {
   const v = Number(o.v), d = Number(o.d), n = Number(o.n);
   if (!(v >= 0 && v <= 100) || !(d > 0 && d < 1e7) || !(n >= 1 && n < 1e9)) return null;
   return { v, d, n, moved: o.moved === true };
-}
-
-/** Store the Laplace slider state next to the answers. */
-export function writeLaplace(lp: LaplaceState): void {
-  try {
-    const s = readRaw() ?? {};
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...s, lp }));
-  } catch {
-    /* ignore */
-  }
 }
