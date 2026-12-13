@@ -119,11 +119,11 @@ function Deid() {
       </div>
       <div className={styles.out}>
         <p>
-          Every released row matches at least <b>{k}</b> people on the quasi-identifiers. Someone who knows a target’s details narrows them to {k} rows, so the chance of picking the right row is at most{' '}
+          Every released row matches at least <b>{k}</b> people on the quasi-identifiers. If an attacker knows only these attributes and treats every row in the target’s group as equally likely, a guess is right{' '}
           <b>
-            1 in {k} ({r.pct}%)
-          </b>
-          .
+            1 time in {k} ({r.pct}%)
+          </b>{' '}
+          when the group has exactly {k} rows, and less often in larger groups. Outside knowledge can do better. If all {k} rows share a diagnosis, the attacker learns it without picking a row.
         </p>
         <p className={styles.note}>It does not protect a rare diagnosis inside the group (l-diversity, D4). Proposed default: k = 5 under an agreement, 11 for anything public.</p>
       </div>
@@ -165,7 +165,7 @@ function Sdc() {
       <div className={styles.out}>
         {/* Legacy says "(amber)"; amber is reserved for unknown answers here, so the second cell is drawn dashed. */}
         <p className={styles.note}>
-          Counts under {t} are hidden. When a row has only one hidden cell, a second cell is hidden too (dashed), otherwise the total would give it away. Proposed default: show 11 or more, per the CMS policy.
+          Counts under {t} are hidden. When a row has only one hidden cell, a second cell is hidden too (dashed), otherwise the total would give it away. This is the method without DP; with DP noise, cells are withheld on the noisy count instead. Proposed default: show 11 or more, a team choice borrowed from the CMS cell-size policy, which binds only CMS data files.
         </p>
       </div>
     </>

@@ -10,7 +10,7 @@ export type Legacy = Record<string, any> & { elements: Record<string, any> };
 
 const HOOK = `
 globalThis.__L={
-  Q,RULES,TECH,PRESETS,CONF,STL,TN,TE,TG,XS,XC,XOUT,LG,f2,RRW,PTS,EPS,VOF,fmt,lapCurve,lapText,calc,
+  Q,RULES,TECH,PRESETS,CASE_STEPS,CONF,STL,TN,TE,TG,XS,XC,XOUT,LG,f2,RRW,PTS,EPS,VOF,fmt,lapCurve,lapText,calc,
   set(x,c){a=x;cast=c===undefined?-1:c;preset=presetOf(a);lastAns=null;tallyPrev=null;litPrev=new Set();prev=null;last=null;view='intro';editing=false;hist=[]},
   setLast(id){lastAns=id;tallyPrev=null},
   setLp(o){lp=o},

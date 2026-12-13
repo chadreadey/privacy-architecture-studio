@@ -34,10 +34,10 @@ import { JourneySketch } from '../../design/specimen/JourneySketch';
 import { TreeSketch, type Curator } from '../../design/specimen/TreeSketch';
 import s from '../../design/specimen/Specimen.module.css';
 
-/* ---- Sample data (verbatim rule text from docs/handoff.md, Appendix C) ---- */
+/* ---- Sample data (rule text from the rulebook (src/engine/rules.ts); X1, S1, C1, L1 follow the corrected wording) ---- */
 
 const RULE_TEXT: Record<string, string> = {
-  X1: 'Match with PSI or keyed-hash linkage so non-matching patients stay hidden.',
+  X1: 'Match with a PSI protocol so non-matching patients stay hidden. Keyed-hash linkage works only if both sides use one shared key held by a party everyone trusts, and that party can then test guesses against it.',
   P1: 'Replace identifiers with keyed tokens before data leaves its holder.',
   P2: 'Analysis copies carry study tokens, not names or record numbers.',
   D2: 'Generalize quasi-identifiers and check k-anonymity before analysts see rows.',
@@ -46,12 +46,12 @@ const RULE_TEXT: Record<string, string> = {
   F2: 'Federated analytics: each site computes its own aggregates, combined centrally or with MPC.',
   F5: "Federated analytics alone cannot join one organization's values to another's patients; the join needs PSI plus MPC.",
   K3: 'Choose honest-but-curious or malicious security before choosing a protocol: could a partner cheat the protocol?',
-  S1: 'Suppress small cells, with complementary suppression, and log releases.',
+  S1: 'Without DP, suppress small true counts, with complementary suppression. With DP noise, apply a pre-declared minimum to the noisy counts instead, because a suppression decision based on true counts leaks information about them that DP does not cover. Log every release.',
   C4: 'DP is advisable if the partner could combine results with outside data; decide with the privacy officer.',
   B1: 'Set a total epsilon, split it across planned releases, and record each release.',
-  C1: 'Central DP needs a trusted curator; use local DP instead.',
+  C1: 'Central DP with a curator who sees raw records is not available. Local DP needs no further trust. If a secure computation or secure aggregation is authorized, noise can be added inside it instead, at better accuracy.',
   G2: 'Nothing moves until authorization, a waiver, a limited data set agreement or a de-identification route is established.',
-  L1: 'Each person randomizes their own answer before it is sent.',
+  L1: 'Each person randomizes their own answer before it is sent. The alternative, noise added inside a secure computation, needs an authorized protocol.',
   L2: 'Local noise costs far more accuracy than central DP for no added protection here.',
   C8: 'Central or local DP depends on this answer.',
   LW6: 'A limited data set keeps dates, city, state and ZIP, so it is still PHI: it may go only to a recipient bound by a data use agreement, never to the public.',
@@ -291,7 +291,7 @@ function ResultStory() {
         <Prose size="lede">
           <p>
             Two hospitals and an insurer compute jointly without pooling records. Results reach the biotech partner only as
-            aggregates, with small cells suppressed.
+            aggregates, with cells whose noisy count is small withheld.
           </p>
         </Prose>
         <div className={s.stats}>
@@ -347,8 +347,8 @@ function ResultStory() {
           <Provenance rules={['X1', 'P1']} textOf={textOf}>
             <Prose>
               <p>
-                Names, dates of birth and member IDs are turned into keyed tokens before anything leaves its holder. The
-                match runs on tokens. {RULE_TEXT.X1}
+                Names, dates of birth and member IDs are matched inside a PSI protocol. Study tokens are assigned by each
+                holder and are never used to match. {RULE_TEXT.X1}
               </p>
             </Prose>
           </Provenance>
@@ -391,7 +391,7 @@ function ResultStory() {
         <Section onEnter={() => setStage(4)} labelledBy="h-4" divider>
           <Kicker marker="4">Release</Kicker>
           <Headline level={3} size="h2" id="h-4">
-            Noise goes in before results are opened, then small cells are suppressed
+            Noise goes in before results are opened; cells with small noisy counts are withheld
           </Headline>
           <Provenance rules={['C4', 'B1', 'S1']} textOf={textOf}>
             <Prose>
